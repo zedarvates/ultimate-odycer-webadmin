@@ -1,0 +1,32 @@
+{
+  "cells": [
+    {"valid":true,"cell":{"type":"uint64","value":"18446744073709551615"}},
+    {"valid":true,"cell":{"type":"int64","value":"-9223372036854775808"}},
+    {"valid":true,"cell":{"type":"int64","value":"9007199254740993"}},
+    {"valid":true,"cell":{"type":"json","value":"{\"key\":18446744073709551615}"}},
+    {"valid":true,"cell":{"type":"null","value":null}},
+    {"valid":true,"cell":{"type":"text","value":""}},
+    {"valid":true,"cell":{"type":"bool","value":false}},
+    {"valid":false,"cell":{"type":"uint64","value":"18446744073709551616"}},
+    {"valid":false,"cell":{"type":"uint64","value":"01"}},
+    {"valid":false,"cell":{"type":"int64","value":"-0"}},
+    {"valid":false,"cell":{"type":"int64","value":"9223372036854775808"}},
+    {"valid":false,"cell":{"type":"uint64","value":9007199254740993}},
+    {"valid":false,"cell":{"type":"bool","value":"false"}},
+    {"valid":false,"cell":{"type":"null","value":""}},
+    {"valid":false,"cell":{"type":"sql","value":"select 1"}},
+    {"valid":false,"cell":{"type":"text","value":"x","secret":true}},
+    {"valid":true,"cell":{"type":"decimal","value":"-0.125"}},
+    {"valid":false,"cell":{"type":"decimal","value":"01.2"}},
+    {"valid":false,"cell":{"type":"decimal","value":"-.1"}},
+    {"valid":false,"cell":{"type":"decimal","value":"1."}}
+  ],
+  "requests": [
+    {"valid":true,"raw":"{\"schema_version\":1,\"resource_id\":\"players:accounts\",\"limit\":50,\"cursor\":null,\"filters\":[]}"},
+    {"valid":false,"raw":"{\"schema_version\":2,\"resource_id\":\"players:accounts\",\"limit\":50,\"cursor\":null,\"filters\":[]}"},
+    {"valid":false,"raw":"{\"schema_version\":1,\"resource_id\":\"players:accounts\",\"limit\":101,\"cursor\":null,\"filters\":[]}"},
+    {"valid":false,"raw":"{\"schema_version\":1,\"resource_id\":\"players:accounts\",\"limit\":0,\"cursor\":null,\"filters\":[]}"},
+    {"valid":false,"raw":"{\"schema_version\":1,\"resource_id\":\"players:accounts\",\"limit\":50,\"limit\":1,\"cursor\":null,\"filters\":[]}"},
+    {"valid":false,"raw":"{\"schema_version\":1,\"resource_id\":\"players:accounts\",\"limit\":50,\"cursor\":null,\"filters\":[],\"sql\":\"select 1\"}"}
+  ]
+}

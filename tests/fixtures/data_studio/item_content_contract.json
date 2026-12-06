@@ -1,0 +1,14 @@
+{
+  "json_roundtrips": [
+    "{\"id\":\"alchemy_herb\",\"name\":\"Avant\",\"extra\":{\"key\":18446744073709551615,\"n\":1.234567890123456789}}",
+    "{\"__proto__\":{\"polluted\":true},\"constructor\":null,\"numbers\":[-0,1e400,9007199254740993]}",
+    "{\"item_id\":\"legacy\",\"label\":\"étoile 🌟\",\"empty\":\"\",\"zero\":0,\"null\":null}"
+  ],
+  "invalid_json": ["{\"a\":1,\"a\":2}", "{\"a\":1,\"\\u0061\":2}", "[1,]", "{\"x\":1.}", "{\"x\":01}", "NaN", "\"\\ud800\"", "\"\\udc00\"", "true false"],
+  "items": [
+    {"raw":"{\"id\":\"alchemy_herb\",\"name\":\"Herbe\",\"base_stats\":{\"value\":9007199254740993,\"weight\":0.25,\"max_durability\":5},\"extra\":18446744073709551615}","id":"alchemy_herb","value":"9007199254740993","mass":250,"durability":5},
+    {"raw":"{\"item_id\":\"legacy\",\"base_stats\":{\"value\":1,\"max_durability\":2},\"value\":{\"base_sell_price\":18446744073709551615},\"durability\":{\"max_durability\":100}}","id":"legacy","value":"18446744073709551615","mass":0,"durability":100},
+    {"raw":"{\"id\":\"simple\",\"category\":\"unknown_legacy\",\"rarity\":\"unknown_legacy\"}","id":"simple","value":"0","mass":0,"durability":1}
+  ],
+  "invalid_items": ["null", "{\"id\":\"\"}", "{\"id\":\"a\",\"item_id\":\"b\"}", "{\"id\":\"a\",\"name\":\"\"}", "{\"id\":\"a\",\"base_stats\":{\"value\":18446744073709551616}}", "{\"id\":\"a\",\"base_stats\":{\"value\":-1}}", "{\"id\":\"a\",\"base_stats\":{\"value\":1.5}}", "{\"id\":\"a\",\"base_stats\":{\"max_durability\":0}}", "{\"id\":\"a\",\"base_stats\":{\"max_durability\":4294967296}}", "{\"id\":\"a\",\"awareness\":{}}"]
+}

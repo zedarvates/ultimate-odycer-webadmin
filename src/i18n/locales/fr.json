@@ -1,0 +1,55 @@
+{
+  "common": {
+    "dashboard": "Tableau de Bord",
+    "players": "Joueurs",
+    "world": "Mondes",
+    "economy": "Économie",
+    "analytics": "Analytiques",
+    "system": "Système",
+    "configuration": "Configuration",
+    "assistance": "Assistance",
+    "logout": "Déconnexion",
+    "search": "Rechercher...",
+    "save": "Sauvegarder",
+    "cancel": "Annuler",
+    "loading": "Chargement arcanique...",
+    "error": "Une erreur est survenue",
+    "refresh": "Actualiser",
+    "status": "Statut",
+    "actions": "Actions"
+  },
+  "terminal": {
+    "title": "Aetheric Command",
+    "subtitle": "Console d'exécution directe pour le cluster Ultimate Odycer.",
+    "placeholder": "Invoquez une commande...",
+    "processing": "Calcul de l'énergie aethérique...",
+    "system_connected": "[SYSTEME] Connexion établie au cluster Sovereign...",
+    "help_tip": "[INFO] Tapez 'help' pour voir les rituels disponibles.",
+    "quick_commands": "Commandes Rapides",
+    "cmd_teleport": "Téléportation",
+    "cmd_spawn": "Spawn Entité",
+    "cmd_kick": "Kick Joueur",
+    "cmd_broadcast": "Diffusion",
+    "history": "Historique"
+  },
+  "guard": {
+    "title": "Odycer Guard",
+    "subtitle": "Contrôles de sécurité et état des preuves de cette instance.",
+    "status": "PREUVES INCOMPLÈTES",
+    "layers": "Capacités déclarées",
+    "log": "Journal d'audit de l'instance",
+    "ai_transparency": "IA Transparence",
+    "e_invoicing": "E-Facturation",
+    "privacy": "Confidentialité",
+    "tax": "Fiscalité Globale"
+  },
+  "monitoring": {
+    "title": "Annales du Temps",
+    "logs": "Journal d'Événements",
+    "errors": "Flux d'Erreurs",
+    "audit": "Audit Système",
+    "realtime": "Flux en Direct",
+    "evolution": "Évolution des Erreurs (24h)",
+    "distribution": "Distribution par Source"
+  }
+}

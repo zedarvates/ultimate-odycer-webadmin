@@ -1,0 +1,55 @@
+{
+  "common": {
+    "dashboard": "Dashboard",
+    "players": "Players",
+    "world": "Worlds",
+    "economy": "Economy",
+    "analytics": "Analytics",
+    "system": "System",
+    "configuration": "Configuration",
+    "assistance": "Assistance",
+    "logout": "Logout",
+    "search": "Search...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "loading": "Arcane loading...",
+    "error": "An error occurred",
+    "refresh": "Refresh",
+    "status": "Status",
+    "actions": "Actions"
+  },
+  "terminal": {
+    "title": "Aetheric Command",
+    "subtitle": "Direct execution console for the Ultimate Odycer cluster.",
+    "placeholder": "Invoke a command...",
+    "processing": "Calculating aetheric energy...",
+    "system_connected": "[SYSTEM] Connection established to the Sovereign cluster...",
+    "help_tip": "[INFO] Type 'help' to see available rituals.",
+    "quick_commands": "Quick Commands",
+    "cmd_teleport": "Teleport",
+    "cmd_spawn": "Spawn Entity",
+    "cmd_kick": "Kick Player",
+    "cmd_broadcast": "Broadcast",
+    "history": "History"
+  },
+  "guard": {
+    "title": "Odycer Guard",
+    "subtitle": "Automated global legal compliance system.",
+    "status": "SECURITY ACTIVE",
+    "layers": "Protection Layers",
+    "log": "Compliance Log",
+    "ai_transparency": "AI Transparency",
+    "e_invoicing": "E-Invoicing",
+    "privacy": "Privacy",
+    "tax": "Global Taxation"
+  },
+  "monitoring": {
+    "title": "Annals of Time",
+    "logs": "Event Journal",
+    "errors": "Error Stream",
+    "audit": "System Audit",
+    "realtime": "Live Feed",
+    "evolution": "Error Evolution (24h)",
+    "distribution": "Source Distribution"
+  }
+}
