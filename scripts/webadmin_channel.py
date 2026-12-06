@@ -59,12 +59,13 @@ def channel_source(mode, pinned, custom):
     raise ValueError('invalid channel options for this mode')
 
 
-def verified_release(mode, source, public_key, current, server, schema, pinned=None):
+def verified_release(mode, source, public_key, current, server, schema, pinned=None, server_commit=None):
     raw = download(source + '/manifest.json', 16384)
     signature = download(source + '/manifest.sig', 64)
     Ed25519PublicKey.from_public_bytes(public_key).verify(signature, raw)
     manifest = json.loads(raw)
-    if manifest.get('schema') != 'ultimate-odycer.webadmin-release/v1':
+    manifest_type = manifest.get('schema')
+    if manifest_type not in ('ultimate-odycer.webadmin-release/v1', 'ultimate-odycer.webadmin-release/v2'):
         raise ValueError('incompatible manifest type')
     target = manifest['version']
     ordered = version(target)
@@ -74,6 +75,14 @@ def verified_release(mode, source, public_key, current, server, schema, pinned=N
         raise ValueError('the stable channel rejects release candidates')
     if server not in manifest['server_versions'] or schema < manifest['schema_min']:
         raise ValueError('incompatible Zig server or PostgreSQL schema')
+    if manifest_type == 'ultimate-odycer.webadmin-release/v2':
+        commits = manifest.get('server_commits')
+        if not isinstance(commits, list) or not commits or any(
+            not isinstance(commit, str) or not re.fullmatch(r'[0-9a-f]{40}', commit) for commit in commits
+        ):
+            raise ValueError('invalid Zig server commit requirements')
+        if server_commit not in commits:
+            raise ValueError('incompatible Zig server commit (supply --server-commit from the live server)')
     artifact = manifest['artifact']
     if not re.fullmatch(r'[0-9a-f]{64}',artifact['sha256']) or not 0 < artifact['bytes'] <= MAX_ARCHIVE:
         raise ValueError('invalid artifact metadata')
@@ -129,12 +138,13 @@ def main():
     parser.add_argument('--public-key', type=Path, required=True, help='trusted Ed25519 public key, hexadecimal')
     parser.add_argument('--current',required=True)
     parser.add_argument('--server',required=True)
+    parser.add_argument('--server-commit', help='full Zig commit reported by /api/server/version')
     parser.add_argument('--schema',type=int,required=True)
     parser.add_argument('--stage',type=Path)
     args=parser.parse_args()
     source=channel_source(args.mode,args.pin,args.channel)
     manifest=verified_release(args.mode,source,bytes.fromhex(args.public_key.read_text().strip()),
-                              args.current,args.server,args.schema,args.pin)
+                              args.current,args.server,args.schema,args.pin,args.server_commit)
     result={'target':manifest['version'],'mode':args.mode,
             'status':'up-to-date' if manifest['version']==args.current else 'available'}
     if args.stage and result['status']=='available':

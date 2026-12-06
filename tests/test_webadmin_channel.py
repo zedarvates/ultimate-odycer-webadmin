@@ -33,10 +33,10 @@ class Channels(unittest.TestCase):
                         'sha256':hashlib.sha256(self.archive).hexdigest()},
         }
 
-    def check(self, mode, current='0.0.0', pinned=None, schema=109, key=None):
+    def check(self, mode, current='0.0.0', pinned=None, schema=109, key=None, server_commit=None):
         data=json.dumps(self.document).encode()
         with patch.object(channel,'download',side_effect=[data,self.key.sign(data)]):
-            return channel.verified_release(mode,self.base,key or self.public,current,self.server,schema,pinned)
+            return channel.verified_release(mode,self.base,key or self.public,current,self.server,schema,pinned,server_commit)
 
     def test_stable_rejects_candidate(self):
         self.assertIn('/latest/download',channel.channel_source('stable',None,None))
@@ -51,6 +51,17 @@ class Channels(unittest.TestCase):
         self.assertEqual(self.check('fixed',pinned='0.1.0-rc.1')['version'],'0.1.0-rc.1')
         with self.assertRaisesRegex(ValueError,'pinned'):
             self.check('fixed',pinned='0.1.0-rc.2')
+
+    def test_signed_build_requirement_blocks_an_older_build_of_the_same_version(self):
+        self.document['schema']='ultimate-odycer.webadmin-release/v2'
+        self.document['server_commits']=['a'*40]
+        self.assertEqual(self.check('stable',server_commit='a'*40),self.document)
+        for commit in (None,'b'*40):
+            with self.assertRaisesRegex(ValueError,'server commit'):
+                self.check('stable',server_commit=commit)
+        self.document['server_commits']='a'*40
+        with self.assertRaisesRegex(ValueError,'commit requirements'):
+            self.check('stable',server_commit='a'*40)
 
     def test_custom_with_explicit_key(self):
         self.assertEqual(channel.channel_source('custom',None,self.base),self.base)
