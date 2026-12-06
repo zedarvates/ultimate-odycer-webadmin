@@ -2385,13 +2385,7 @@ const ServerAddonsHub = () => {
               </Stack>
 
               <Suspense fallback={<LinearProgress aria-label={t('addonRegistration.catalogLoading')} />}>
-                <PublishedAddonCatalog
-                  search={search}
-                  onInspectBedrock={() => {
-                    setActiveTab(2)
-                    compatibilityTab.current?.focus()
-                  }}
-                />
+                <PublishedAddonCatalog search={search} />
               </Suspense>
               {hasProfiles && <Typography component="h3" variant="h6" sx={{ fontWeight: 800, mb: 1.5 }}>Profils du registre local</Typography>}
               <Grid container spacing={1.5}>
