@@ -39,10 +39,16 @@ import type { LogEntry, WebSocketMessage, AdminStats, LicenseStatus } from '../.
 import NexusOverview from './NexusOverview'
 import { readLiveMetrics } from '../../services/websocketProtocol'
 import { version as packageVersion } from '../../../package.json'
+import { readThresholds, thresholdMax, thresholdMin, thresholdStorageKey } from './dashboardThresholds'
 
 const webAdminVersion = import.meta.env.VITE_WEBADMIN_BUILD?.trim() || packageVersion
 
 const Dashboard: React.FC = () => {
+  const { user } = useAuth()
+  return <InstanceDashboard key={user?.id} />
+}
+
+const InstanceDashboard: React.FC = () => {
   const { t, i18n } = useTranslation()
   const { user } = useAuth()
   const theme = useTheme()
@@ -66,10 +72,21 @@ const Dashboard: React.FC = () => {
     return () => clearInterval(timer);
   }, []);
 
-  // Alert thresholds & state
-  const [cpuThreshold, setCpuThreshold] = useState<number>(85.0);
-  const [memoryThreshold, setMemoryThreshold] = useState<number>(90.0);
-  const [activeAlerts, setActiveAlerts] = useState<string[]>([]);
+  const storageKey = thresholdStorageKey(user?.id ?? 'default')
+  const [thresholds, setThresholds] = useState(() => readThresholds(storageKey))
+  const [storageFailed, setStorageFailed] = useState(false)
+
+  const updateThreshold = (metric: keyof typeof thresholds, value: number | number[]) => {
+    if (typeof value !== 'number') return
+    const next = { ...thresholds, [metric]: value }
+    setThresholds(next)
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next))
+      setStorageFailed(false)
+    } catch {
+      setStorageFailed(true)
+    }
+  }
 
   // Real data fetch from Zig Backend
   const { data: stats, isLoading, refetch, error } = useQuery<AdminStats>({
@@ -112,15 +129,6 @@ const Dashboard: React.FC = () => {
             return next.slice(-20);
           });
 
-          // Check thresholds
-          const alerts: string[] = [];
-          if (cpuVal != null && cpuVal > cpuThreshold) {
-            alerts.push(`Surcharge CPU : ${cpuVal.toFixed(1)}% (seuil: ${cpuThreshold}%)`);
-          }
-          if (memVal != null && memVal > memoryThreshold) {
-            alerts.push(`Surcharge Mémoire : ${memVal.toFixed(1)}% (seuil: ${memoryThreshold}%)`);
-          }
-          setActiveAlerts(alerts);
         }
       }
     },
@@ -130,8 +138,13 @@ const Dashboard: React.FC = () => {
     refetch();
   }
 
-  const supervisionHz = liveMetricsHistory.at(-1)?.supervisionHz ?? null;
+  const latest = liveMetricsHistory.at(-1);
+  const supervisionHz = latest?.supervisionHz ?? null;
   const telemetryFresh = wsConnected && lastMetricsAt !== null && now - lastMetricsAt < 10000;
+  const cpu = telemetryFresh ? latest?.cpu : null
+  const memory = telemetryFresh ? latest?.memory : null
+  const cpuAlert = cpu != null && cpu > thresholds.cpu
+  const memoryAlert = memory != null && memory > thresholds.memory
 
   if (isLoading) return (
     <Box display="flex" flexDirection="column" justifyContent="center" alignItems="center" height="80vh">
@@ -170,13 +183,18 @@ const Dashboard: React.FC = () => {
         </Alert>
       )}
 
-      {activeAlerts.length > 0 && (
+      {(cpuAlert || memoryAlert) && (
         <Stack spacing={1} sx={{ mb: 3 }}>
-          {activeAlerts.map((alertMsg, idx) => (
-            <Alert key={idx} severity="warning" variant="filled" sx={{ borderRadius: 2 }}>
-              {alertMsg}
+          {cpuAlert && (
+            <Alert severity="warning" variant="filled" data-testid="dashboard-cpu-alert" sx={{ borderRadius: 2 }}>
+              {t('interface.cpuOverThreshold', { measured: cpu.toFixed(1), threshold: thresholds.cpu })}
             </Alert>
-          ))}
+          )}
+          {memoryAlert && (
+            <Alert severity="warning" variant="filled" data-testid="dashboard-memory-alert" sx={{ borderRadius: 2 }}>
+              {t('interface.memoryOverThreshold', { measured: memory.toFixed(1), threshold: thresholds.memory })}
+            </Alert>
+          )}
         </Stack>
       )}
 
@@ -275,7 +293,7 @@ const Dashboard: React.FC = () => {
                 })}
               </Typography>
               <Typography variant="caption" color="text.secondary" display="block">
-                {liveMetricsHistory.at(-1)?.cpu == null ? `CPU : ${t('interface.unmeasured')}` : `CPU : ${liveMetricsHistory.at(-1)?.cpu?.toFixed(1)} %`} · {t('interface.memory')} : {liveMetricsHistory.at(-1)?.memory == null ? t('interface.unmeasured') : `${liveMetricsHistory.at(-1)?.memory?.toFixed(1)} %`}
+                {t('interface.processCpu')} : {cpu == null ? t('interface.unmeasured') : `${cpu.toFixed(1)} %`} · {t('interface.memory')} : {memory == null ? t('interface.unmeasured') : `${memory.toFixed(1)} %`}
               </Typography>
 
               <Box sx={{ height: 350, width: '100%', mt: 2 }}>
@@ -324,26 +342,31 @@ const Dashboard: React.FC = () => {
               <Box mt={3}>
                 <Typography variant="caption" color="text.secondary">{t('interface.thresholdNote')}</Typography>
               </Box>
+              {storageFailed && <Alert severity="warning" sx={{ mt: 2 }}>{t('interface.thresholdStorageFailed')}</Alert>}
 
               <Box mt={2}>
-                <Typography variant="caption" color="text.secondary">{t('interface.cpuThreshold', { count: cpuThreshold })}</Typography>
+                <Typography id="dashboard-cpu-threshold" variant="caption" color="text.secondary">{t('interface.cpuThreshold', { count: thresholds.cpu })}</Typography>
                 <Slider
-                  value={cpuThreshold}
-                  onChange={(_, val) => setCpuThreshold(val as number)}
-                  min={50}
-                  max={99}
+                  aria-labelledby="dashboard-cpu-threshold"
+                  value={thresholds.cpu}
+                  onChange={(_, value) => updateThreshold('cpu', value)}
+                  disabled={cpu == null}
+                  min={thresholdMin}
+                  max={thresholdMax}
                   step={1}
                   color="error"
                 />
               </Box>
 
               <Box mt={2}>
-                <Typography variant="caption" color="text.secondary">{t('interface.memoryThreshold', { count: memoryThreshold })}</Typography>
+                <Typography id="dashboard-memory-threshold" variant="caption" color="text.secondary">{t('interface.memoryThreshold', { count: thresholds.memory })}</Typography>
                 <Slider
-                  value={memoryThreshold}
-                  onChange={(_, val) => setMemoryThreshold(val as number)}
-                  min={50}
-                  max={99}
+                  aria-labelledby="dashboard-memory-threshold"
+                  value={thresholds.memory}
+                  onChange={(_, value) => updateThreshold('memory', value)}
+                  disabled={memory == null}
+                  min={thresholdMin}
+                  max={thresholdMax}
                   step={1}
                   color="error"
                 />
